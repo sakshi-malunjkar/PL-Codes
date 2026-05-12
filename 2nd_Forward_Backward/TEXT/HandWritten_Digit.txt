@@ -1,0 +1,37 @@
+import tensorflow as tf                         # Import TensorFlow library
+from tensorflow.keras.datasets import mnist     # Import MNIST dataset
+from tensorflow.keras.utils import to_categorical # Convert labels into one-hot format
+
+# Load MNIST dataset
+(x_train, y_train), (x_test, y_test) = mnist.load_data()
+
+# Convert 28x28 images into 784 values and normalize between 0 and 1
+x_train = x_train.reshape(-1, 784) / 255.0
+x_test = x_test.reshape(-1, 784) / 255.0
+
+# Convert labels into categorical format
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+
+# Define neural network model
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(128, activation='relu', input_shape=(784,)), # First hidden layer
+    tf.keras.layers.Dense(64, activation='relu'),                      # Second hidden layer
+    tf.keras.layers.Dense(10, activation='softmax')                    # Output layer
+])
+
+# Compile model with optimizer, loss function and accuracy metric
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# Train model; forward propagation, loss calculation and backpropagation happen here
+history = model.fit(x_train, y_train, epochs=5, batch_size=32)
+
+# Evaluate model on test data
+loss, accuracy = model.evaluate(x_test, y_test)
+
+# Print final accuracy
+print("Test Accuracy:", accuracy)

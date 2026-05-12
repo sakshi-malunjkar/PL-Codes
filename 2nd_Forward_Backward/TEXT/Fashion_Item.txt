@@ -1,0 +1,65 @@
+import tensorflow as tf                         # Import TensorFlow
+from tensorflow.keras.datasets import fashion_mnist   # Import Fashion-MNIST dataset
+from tensorflow.keras.utils import to_categorical     # Convert labels into categorical format
+
+# Load Fashion-MNIST dataset
+(x_train, y_train), (x_test, y_test) = fashion_mnist.load_data()
+
+# Convert 28x28 images into 784 values and normalize
+x_train = x_train.reshape(-1, 784) / 255.0
+x_test = x_test.reshape(-1, 784) / 255.0
+
+# Convert output labels into categorical format
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+
+# Define neural network model
+model = tf.keras.Sequential([
+
+    # First hidden layer
+    tf.keras.layers.Dense(
+        128,
+        activation='relu',
+        input_shape=(784,)
+    ),
+
+    # Second hidden layer
+    tf.keras.layers.Dense(
+        64,
+        activation='relu'
+    ),
+
+    # Output layer
+    tf.keras.layers.Dense(
+        10,
+        activation='softmax'
+    )
+])
+
+# Compile model
+model.compile(
+
+    optimizer='adam',
+
+    loss='categorical_crossentropy',
+
+    metrics=['accuracy']
+)
+
+# Train model
+# Forward propagation and backpropagation happen here
+model.fit(
+    x_train,
+    y_train,
+    epochs=5,
+    batch_size=64
+)
+
+# Evaluate model on test data
+loss, accuracy = model.evaluate(
+    x_test,
+    y_test
+)
+
+# Print final accuracy
+print("Accuracy:", accuracy)

@@ -1,0 +1,61 @@
+from sklearn.datasets import fetch_california_housing
+from sklearn.preprocessing import StandardScaler
+import tensorflow as tf
+import matplotlib.pyplot as plt
+
+# Load California Housing dataset
+data = fetch_california_housing()
+
+# Separate input and output
+X = data.data
+y = data.target
+
+# Standardize input features
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# Activation functions
+activations = ['relu', 'sigmoid', 'tanh', 'selu', 'swish']
+
+# Store MAE values
+histories = {}
+
+# Train model for each activation function
+for act in activations:
+
+    # Create neural network model
+    model = tf.keras.Sequential([
+        tf.keras.layers.Dense(64, activation=act, input_shape=(X.shape[1],)),
+        tf.keras.layers.Dense(32, activation=act),
+        tf.keras.layers.Dense(1)
+    ])
+
+    # Compile model
+    model.compile(
+        optimizer='adam',
+        loss='mse',
+        metrics=['mae']
+    )
+
+    # Train model
+    h = model.fit(
+        X,
+        y,
+        epochs=50,
+        verbose=1,
+        validation_split=0.2
+    )
+
+    # Store validation MAE
+    histories[act] = h.history['val_mae']
+
+# Plot MAE comparison
+for act, mae in histories.items():
+    plt.plot(mae, label=act)
+
+plt.xlabel('Epoch')
+plt.ylabel('MAE')
+plt.title('Regression Performance by Activation')
+plt.legend()
+plt.grid()
+plt.show()

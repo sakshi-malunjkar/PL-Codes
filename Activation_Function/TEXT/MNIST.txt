@@ -1,0 +1,51 @@
+import tensorflow as tf
+import matplotlib.pyplot as plt
+
+# Load MNIST handwritten digit dataset
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+
+# Convert 28x28 images into 784 input values and normalize pixels
+x_train = x_train.reshape(-1, 784) / 255.0
+
+# Dictionary to store accuracy of each activation function
+histories = {}
+
+# Train model using different activation functions
+for activation in ['sigmoid', 'relu', 'tanh']:
+
+    # Create 2-layer neural network
+    model = tf.keras.Sequential([
+        tf.keras.layers.Dense(128, activation=activation, input_shape=(784,)),
+        tf.keras.layers.Dense(64, activation=activation),
+        tf.keras.layers.Dense(10, activation='softmax')
+    ])
+
+    # Compile model
+    model.compile(
+        optimizer='adam',
+        loss='sparse_categorical_crossentropy',
+        metrics=['accuracy']
+    )
+
+    # Train model
+    h = model.fit(
+        x_train,
+        y_train,
+        epochs=10,
+        verbose=1,
+        validation_split=0.1
+    )
+
+    # Store validation accuracy
+    histories[activation] = h.history['val_accuracy']
+
+# Plot accuracy comparison
+for name, acc in histories.items():
+    plt.plot(acc, marker='o', label=name)
+
+plt.xlabel('Epoch')
+plt.ylabel('Validation Accuracy')
+plt.title('Activation Function Comparison on MNIST')
+plt.legend()
+plt.grid()
+plt.show()

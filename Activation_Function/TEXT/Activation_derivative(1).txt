@@ -1,0 +1,107 @@
+import numpy as np              # Import NumPy for mathematical operations
+import matplotlib.pyplot as plt # Import Matplotlib for plotting graphs
+
+# Generate x values from -10 to 10
+x = np.linspace(-10, 10, 500)
+
+# Sigmoid Activation Function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Tanh Activation Function
+def tanh(x):
+    return np.tanh(x)
+
+# ReLU Activation Function
+def relu(x):
+    return np.maximum(0, x)
+
+# Leaky ReLU Activation Function
+def leaky_relu(x, alpha=0.1):
+    return np.where(x > 0, x, alpha * x)
+
+# ELU Activation Function
+def elu(x, alpha=1.0):
+    return np.where(x > 0, x, alpha * (np.exp(x) - 1))
+
+# Softplus Activation Function
+def softplus(x):
+    return np.log1p(np.exp(x))
+
+# Derivative of Sigmoid
+def d_sigmoid(x):
+    s = sigmoid(x)
+    return s * (1 - s)
+
+# Derivative of Tanh
+def d_tanh(x):
+    return 1 - np.tanh(x)**2
+
+# Derivative of ReLU
+def d_relu(x):
+    return np.where(x > 0, 1, 0)
+
+# Derivative of Leaky ReLU
+def d_leaky_relu(x, alpha=0.1):
+    return np.where(x > 0, 1, alpha)
+
+# Derivative of ELU
+def d_elu(x, alpha=1.0):
+    return np.where(x > 0, 1, alpha * np.exp(x))
+
+# Derivative of Softplus
+def d_softplus(x):
+    return sigmoid(x)
+
+# Store activation functions in list
+functions = [sigmoid, tanh, relu, leaky_relu, elu, softplus]
+
+# Store derivative functions in list
+derivatives = [d_sigmoid, d_tanh, d_relu, d_leaky_relu, d_elu, d_softplus]
+
+# Names of activation functions
+names = ['Sigmoid', 'Tanh', 'ReLU', 'Leaky ReLU', 'ELU', 'Softplus']
+
+# Information about function ranges
+info = [
+    "Range: (0,1)",
+    "Range: (-1,1)",
+    "Range: [0,∞)",
+    "Range: (-∞,∞)",
+    "Range: (-α,∞)",
+    "Range: (0,∞)"
+]
+
+# Create subplot grid
+fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+
+# Loop through all functions and plot them
+for ax, fn, dfn, name, text in zip(axes.flat, functions, derivatives, names, info):
+
+    y = fn(x)      # Compute activation function values
+    dy = dfn(x)    # Compute derivative values
+
+    # Plot activation function
+    ax.plot(x, y, label='Function', color='blue')
+
+    # Plot derivative function
+    ax.plot(x, dy, label='Derivative', color='red', linestyle='--')
+
+    # Draw horizontal and vertical axes
+    ax.axhline(0, color='black', linewidth=0.5)
+    ax.axvline(0, color='black', linewidth=0.5)
+
+    # Set graph title
+    ax.set_title(name)
+
+    # Show legend
+    ax.legend()
+
+    # Display range information
+    ax.text(-9, max(y)*0.8, text, fontsize=8)
+
+# Adjust spacing between plots
+plt.tight_layout()
+
+# Display all graphs
+plt.show()

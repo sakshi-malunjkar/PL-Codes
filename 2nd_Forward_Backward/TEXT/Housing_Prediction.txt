@@ -1,0 +1,126 @@
+import torch                           # Import PyTorch
+import torch.nn as nn                  # Import neural network module
+import torch.optim as optim            # Import optimizer module
+
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# Load California Housing dataset
+housing = fetch_california_housing()
+
+# Store input features
+X = housing.data
+
+# Store target house prices
+Y = housing.target
+
+# Normalize features
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    Y,
+    test_size=0.2,
+    random_state=42
+)
+
+# Convert training data into tensors
+X_train = torch.tensor(X_train, dtype=torch.float32)
+
+# Convert testing data into tensors
+X_test = torch.tensor(X_test, dtype=torch.float32)
+
+# Convert training labels into tensors
+y_train = torch.tensor(
+    y_train,
+    dtype=torch.float32
+).view(-1, 1)
+
+# Convert testing labels into tensors
+y_test = torch.tensor(
+    y_test,
+    dtype=torch.float32
+).view(-1, 1)
+
+# Define neural network class
+class HousePriceNN(nn.Module):
+
+    # Initialize layers
+    def __init__(self):
+
+        super(HousePriceNN, self).__init__()
+
+        # Input layer to hidden layer
+        self.fc1 = nn.Linear(8, 32)
+
+        # Hidden layer
+        self.fc2 = nn.Linear(32, 16)
+
+        # Output layer
+        self.fc3 = nn.Linear(16, 1)
+
+        # ReLU activation function
+        self.relu = nn.ReLU()
+
+    # Forward propagation
+    def forward(self, x):
+
+        x = self.relu(self.fc1(x))
+
+        x = self.relu(self.fc2(x))
+
+        x = self.fc3(x)
+
+        return x
+
+# Create model
+model = HousePriceNN()
+
+# Mean Squared Error loss function
+criterion = nn.MSELoss()
+
+# Adam optimizer
+optimizer = optim.Adam(
+    model.parameters(),
+    lr=0.001
+)
+
+# Training loop
+for epoch in range(200):
+
+    # Forward propagation
+    prediction = model(X_train)
+
+    # Calculate loss
+    loss = criterion(prediction, y_train)
+
+    # Clear previous gradients
+    optimizer.zero_grad()
+
+    # Backpropagation
+    loss.backward()
+
+    # Update weights
+    optimizer.step()
+
+    # Print loss every 20 epochs
+    if (epoch + 1) % 20 == 0:
+
+        print(
+            f"Epoch {epoch+1}, Loss: {loss.item():.4f}"
+        )
+
+# Testing phase
+with torch.no_grad():
+
+    # Predict test output
+    test_pred = model(X_test)
+
+    # Calculate test loss
+    test_loss = criterion(test_pred, y_test)
+
+    # Print test loss
+    print("Test Loss:", test_loss.item())

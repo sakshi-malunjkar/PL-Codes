@@ -1,0 +1,50 @@
+import tensorflow as tf                         # Import TensorFlow
+from sklearn.datasets import load_iris          # Import offline Iris dataset
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.utils import to_categorical
+
+# Load Iris dataset
+iris = load_iris()
+
+# Store input features
+X = iris.data
+
+# Store output labels
+Y = iris.target
+
+# Normalize features
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# Convert labels into categorical format
+Y = to_categorical(Y, 3)
+
+# Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42
+)
+
+# Define neural network model
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(10, activation='relu', input_shape=(4,)), # First hidden layer
+    tf.keras.layers.Dense(8, activation='relu'),                    # Second hidden layer
+    tf.keras.layers.Dense(3, activation='softmax')                  # Output layer
+])
+
+# Compile model
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# Train model
+# Forward propagation, loss calculation and backpropagation happen here
+model.fit(X_train, y_train, epochs=50, batch_size=8)
+
+# Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+
+# Print accuracy
+print("Test Accuracy:", accuracy)

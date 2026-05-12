@@ -1,0 +1,52 @@
+app.yaml 
+runtime: python39 
+entrypoint: gunicorn -b :$PORT main:app 
+main.py
+pip3 install flask gunicorn
+
+
+
+
+
+
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route('/')
+def form():
+    return """
+    <h2>Student Result Processing</h2>
+
+    <form method='post' action='/result'>
+    Subject 1: <input type='number' name='s1'><br><br>
+    Subject 2: <input type='number' name='s2'><br><br>
+    Subject 3: <input type='number' name='s3'><br><br>
+
+    <input type='submit' value='Calculate'>
+    </form>
+    """
+
+
+@app.route('/result', methods=['POST'])
+def result():
+    s1 = int(request.form['s1'])
+    s2 = int(request.form['s2'])
+    s3 = int(request.form['s3'])
+
+    percent = (s1 + s2 + s3) / 3
+
+    if percent >= 75:
+        grade = 'A'
+    elif percent >= 60:
+        grade = 'B'
+    elif percent >= 40:
+        grade = 'C'
+    else:
+        grade = 'Fail'
+
+    return f"Percentage = {percent}%<br>Grade = {grade}"
+
+
+if __name__ == '__main__':
+    app.run()

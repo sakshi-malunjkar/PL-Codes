@@ -1,0 +1,143 @@
+import torch                           # Import PyTorch library
+import torch.nn as nn                  # Import neural network module
+import torch.optim as optim            # Import optimizer module
+
+from sklearn.datasets import load_breast_cancer   # Load breast cancer dataset
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# Load dataset
+cancer = load_breast_cancer()
+
+# Store input features
+X = cancer.data
+
+# Store output labels
+Y = cancer.target
+
+# Normalize data for better training
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    Y,
+    test_size=0.2,
+    random_state=42
+)
+
+# Convert training data into tensors
+X_train = torch.tensor(X_train, dtype=torch.float32)
+
+# Convert training labels into tensors
+y_train = torch.tensor(
+    y_train,
+    dtype=torch.float32
+).view(-1, 1)
+
+# Convert testing data into tensors
+X_test = torch.tensor(X_test, dtype=torch.float32)
+
+# Convert testing labels into tensors
+y_test = torch.tensor(
+    y_test,
+    dtype=torch.float32
+).view(-1, 1)
+
+# Define neural network class
+class NeuralNet(nn.Module):
+
+    # Initialize layers
+    def __init__(self):
+
+        super(NeuralNet, self).__init__()
+
+        # First fully connected layer
+        self.fc1 = nn.Linear(30, 16)
+
+        # ReLU activation function
+        self.relu = nn.ReLU()
+
+        # Output layer
+        self.fc2 = nn.Linear(16, 1)
+
+        # Sigmoid activation function
+        self.sigmoid = nn.Sigmoid()
+
+    # Define forward propagation
+    def forward(self, x):
+
+        # Input to hidden layer
+        x = self.fc1(x)
+
+        # Apply ReLU activation
+        x = self.relu(x)
+
+        # Hidden to output layer
+        x = self.fc2(x)
+
+        # Apply Sigmoid activation
+        x = self.sigmoid(x)
+
+        # Return final output
+        return x
+
+# Create neural network model
+model = NeuralNet()
+
+# Define Binary Cross Entropy loss function
+criterion = nn.BCELoss()
+
+# Define Adam optimizer
+optimizer = optim.Adam(
+    model.parameters(),
+    lr=0.001
+)
+
+# Training loop
+for epoch in range(100):
+
+    # Forward propagation
+    outputs = model(X_train)
+
+    # Calculate loss
+    loss = criterion(outputs, y_train)
+
+    # Clear old gradients
+    optimizer.zero_grad()
+
+    # Backpropagation
+    loss.backward()
+
+    # Update weights
+    optimizer.step()
+
+    # Print loss after every 10 epochs
+    if (epoch + 1) % 10 == 0:
+
+        print(
+            f"Epoch [{epoch+1}/100], Loss: {loss.item():.4f}"
+        )
+
+# Disable gradient calculation during testing
+with torch.no_grad():
+
+    # Predict output for test data
+    predicted = model(X_test)
+
+    # Convert probabilities into 0 or 1
+    predicted = (predicted > 0.5).float()
+
+    # Calculate accuracy
+    accuracy = (
+        predicted.eq(y_test).sum()
+        / y_test.shape[0]
+    ).item()
+
+    # Print accuracy
+    print("Accuracy:", accuracy)
+
+
+
+!pip3 install torch scikit-learn

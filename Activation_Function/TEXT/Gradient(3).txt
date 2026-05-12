@@ -1,0 +1,56 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Sigmoid activation function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Derivative of sigmoid
+def sigmoid_grad(x):
+    s = sigmoid(x)
+    return s * (1 - s)
+
+# Derivative of tanh
+def tanh_grad(x):
+    return 1 - np.tanh(x)**2
+
+# Derivative of ReLU
+def relu_grad(x):
+    return (x > 0).astype(float)
+
+# Number of neural network layers
+layers = 10
+
+# Dictionary to store gradient values
+grads = {
+    'Sigmoid': [],
+    'Tanh': [],
+    'ReLU': []
+}
+
+# Dictionary to store derivative functions
+grad_fns = {
+    'Sigmoid': sigmoid_grad,
+    'Tanh': tanh_grad,
+    'ReLU': relu_grad
+}
+
+# Calculate gradient flow layer by layer
+for name, gfn in grad_fns.items():
+    g = 1.0   # Initial gradient
+
+    for i in range(layers):
+        x = np.random.randn(100)              # Random input
+        g = g * np.mean(np.abs(gfn(x)))       # Update gradient
+        grads[name].append(g)                 # Store gradient
+
+# Plot gradients
+for name, g_list in grads.items():
+    plt.plot(range(1, layers + 1), g_list, marker='o', label=name)
+
+plt.xlabel('Layer')
+plt.ylabel('Gradient Magnitude')
+plt.title('Vanishing Gradient Across Layers')
+plt.legend()
+plt.grid()
+plt.show()

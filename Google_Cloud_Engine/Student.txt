@@ -1,0 +1,54 @@
+app.yaml 
+runtime: python39 
+entrypoint: gunicorn -b :$PORT main:app 
+main.py
+pip3 install flask gunicorn
+
+
+
+from flask import Flask, request
+
+app = Flask(__name__)
+
+attendance = []
+
+@app.route('/')
+def home():
+
+    output = "<h2>Student Attendance</h2>"
+
+    output += """
+    <form method='post' action='/add'>
+    Name: <input type='text' name='name'><br><br>
+    Roll No: <input type='text' name='roll'><br><br>
+    Status: <input type='text' name='status'><br><br>
+
+    <input type='submit' value='Add'>
+    </form><hr>
+    """
+
+    for a in attendance:
+
+        output += f"{a['name']} - {a['roll']} - {a['status']}<br>"
+
+    return output
+
+
+@app.route('/add', methods=['POST'])
+def add():
+
+    attendance.append({
+
+        'name': request.form['name'],
+
+        'roll': request.form['roll'],
+
+        'status': request.form['status']
+    })
+
+    return home()
+
+
+if __name__ == '__main__':
+
+    app.run()
